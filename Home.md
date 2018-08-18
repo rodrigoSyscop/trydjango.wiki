@@ -514,13 +514,18 @@ Lets take a look how to convert our Form Data to a Raw Form.
 Update your `products/forms/product.py`:
 
 ```python
-from django import forms
-
 class RawProductForm(forms.Form):
-    name        = forms.CharField()
+    name = forms.CharField(
+        widget=forms.TextInput(
+            attrs = {
+                "placeholder": "Product name..."
+            }
+        )
+    )
     description = forms.CharField(
         widget=forms.Textarea(
             attrs = {
+                "placeholder": "Product description...",
                 "class": "some-css-class",
                 "rows": "5",
                 "cols": "50"
@@ -528,7 +533,6 @@ class RawProductForm(forms.Form):
         )
     )
     price       = forms.DecimalField()
-
 ```
 
 > **Tip**: read the [Django Form Fields](https://docs.djangoproject.com/en/2.1/ref/forms/fields/) documentation to get more about it and [Form Widgets](https://docs.djangoproject.com/en/2.1/ref/forms/widgets/) as well.
