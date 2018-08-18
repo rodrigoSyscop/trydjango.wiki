@@ -1,0 +1,323 @@
+# Preparation
+
+```bash
+python3 -m venv --prompt trydjango .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install django==2.0.7
+pip install pylint
+```
+
+
+# Create the project
+
+```bash
+django-admin startproject trydjango .
+```
+
+# Initialize git
+```bash
+touch .gitignore
+echo '.venv/' > .gitignore
+git init
+git commit -am "First commit"
+```
+
+## Put it to run
+
+```bash
+python manage.py runserver
+```
+
+Get rid of `unapplied migration(s)` warnings:
+
+```bash
+python manage.py migrate
+```
+
+Tell git don't track your database file:
+
+```bash
+echo '*.sqlite3' >> .gitignore
+# and if you are using vscode, like I do
+# tell git don't track .vscode/ folder too
+
+git commit -am "Don't track db file"
+```
+
+
+## Create admin user
+
+```bash
+python manage.py createsuperuser
+```
+
+You can fill only username and password (at leat 8 characters).
+Then runserver `python manage.py runserver` and go to http://127.0.0.1:8000/admin and log into admin area. You can then edit your admin user filling First Name, Last Name, and e-mail. Save it and explore the admin area. That's it, nice and easily. Super friendly!
+
+
+## Create your first app
+
+```bash
+./manage.py startapp products
+```
+
+Got to `./products/models.py` and create a few fields:
+
+```python
+from django.db import models
+
+class Product(models.Model):
+    name        = models.CharField(max_length=64)
+    description = models.TextField()
+    price       = models.DecimalField(decimal_places=2, max_digits=10)
+
+```
+
+
+> **Tip**: you can get to know about model fields at [Model Field Reference](https://docs.djangoproject.com/en/2.1/ref/models/fields/).
+
+Tell django about your new app putting this new line at `INSTALLED_APPS` list at `settings.py`:
+
+```python
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'products'
+]
+```
+
+
+Put your new model into database:
+
+```bash
+./manage.py makemigrations
+./manage.py migrate
+```
+
+
+## Register Product into admin
+
+Register your new `Product` model at `products/admin.py`:
+
+```python
+from django.contrib import admin
+
+from .models import Product
+
+admin.site.register(Product)
+
+```
+
+Run server again, got to your admin page and try to register a new Product.
+Easy and peasy!
+
+> **Note** if you did something wrong at your model and already migrate it, how to refresh db rerunning all your migrations??? delete migratins/* __pycache__/* and the database??? and makemigratins migrate and createsuperuser all again?????? really?????
+
+### Adding new Products by shell
+
+```bash
+./manage.py shell
+```
+
+```
+>>> from products.models import Product
+>>> Product.objects.all()
+<QuerySet [<Product: Product object (1)>]>
+>>> Product.objects.create(name='Moto G5', description='not so awesome phone', price=249.99)
+<Product: Product object (2)>
+```
+
+
+## Adding a new landing page
+
+```bash
+./manage.py startapp pages
+```
+
+Register your new `pages` app into `INSTALLED_APPS` list at `settings.py`.
+Then create your new view at `pages/views.py`:
+
+```python
+from django.http import HttpResponse
+from django.shortcuts import render
+
+def home_view(*args, **kwargs):
+    return HttpResponse("<h1>Hello World</h1>")
+
+```
+
+And finally map the root url `''` to this new `home_view` at `trydjango/urls.py`:
+
+```python
+from django.contrib import admin
+from django.urls import path
+
+from pages.views import home_view
+
+urlpatterns = [
+    path('', home_view ),
+    path('admin/', admin.site.urls),
+]
+```
+
+Run your server and hit http://127.0.0.1:8000/. You should see `Hello World`.
+Yeah! Thats it!
+
+
+## Organizing pages
+
+How about you starting to add multiple pages, like "Contact", "About", and so on. Your main urls will quicky start getting messy. In that case you can designate all pages to urls module inside pages app.
+
+Start creating `pages/urls.py`:
+
+```python
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path('', views.index, name='index'),
+    path('about', views.about, name='about'),
+    path('contact', views.contact, name='contact'),
+]
+```
+
+Then map any root url `''` to that new module at `trydjango/urls.py`:
+
+```python
+from django.contrib import admin
+from django.urls import include, path
+
+
+urlpatterns = [
+    path('', include('pages.urls')),
+    path('admin/', admin.site.urls),
+]
+```
+
+That's it, you will get the same result as before with two new pages `/contact` and `/about`. Try it!
+
+
+## Using templates
+
+We usually don't return a response straight from views. We delegate it to a template engine tha reads a template file and then return to the user.
+
+We can accomplish that by changing our `pages/views.py` to:
+
+```python
+from django.http import HttpResponse
+from django.shortcuts import render
+
+def index(request, *args, **kwargs):
+    return render(request, 'pages/index.html')
+
+def about(request, *args, **kwargs):
+    return render(request, 'pages/about.html')
+
+def contact(request, *args, **kwargs):
+    return render(request, 'pages/contact.html')
+
+```
+
+And then creating these three files at `pages/templates/pages`:
+
+`index.html`:
+
+```html
+<h1>Helo World</h1>
+```
+
+`about.html`:
+
+```html
+<h1>About page</h1>
+```
+
+`contact.html`:
+
+```html
+<h1>Contact page</h1>
+```
+
+
+Django looks for templates at installed apps `templates/` directories by default.
+Yeah, you did it again! Try to access those same URLs, all should be working the same way as before.
+
+
+## Template inheritance
+
+Create a base template at `pages/templates/pages/base.html`:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>OperacionalTI</title>
+</head>
+<body>
+    <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/about">About</a></li>
+        <li><a href="/contact">Contact</a></li>
+    </ul>
+{% block content %}
+    Replace me
+{% endblock content %}
+</body>
+</html>
+```
+
+Have you noticed those `{% block content %}` and `%{endblock content %}`? They are part of django templating engine.
+
+Now update yours `pages/templates/pages/index.html`:
+
+```html
+{% extends 'pages/base.html' %}
+
+{% block content %}
+<h1>Helo World</h1>
+{% endblock content %}
+```
+
+Here we are extending the base template and replacing the `content` block by our own content. Try yourself doing the same for `about.html` and `contact.html` pages.
+
+
+We can also extract partial templates into their own template files. Update the `<body>` of your `base.html` like that:
+
+```html
+<body>
+{% include 'pages/navbar.html' %}
+
+{% block content %}
+    Replace me
+{% endblock content %}
+
+{% include 'pages/footer.html' %}
+</body>
+```
+
+Then create your `navbar.html`:
+
+```html
+<ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/about">About</a></li>
+    <li><a href="/contact">Contact</a></li>
+</ul>
+```
+
+and also your `footer.html`:
+
+```html
+<p>2018 - OperacionalTI</p>
+```
+
+Pretty cool! You should get the exact same results but with a much better organized content into your own files.
