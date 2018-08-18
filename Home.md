@@ -321,3 +321,39 @@ and also your `footer.html`:
 ```
 
 Pretty cool! You should get the exact same results but with a much better organized content into your own files.
+
+
+## Inject data into templates
+
+We can easily pass data to our templates by using a context dictionary.
+Lets change our `about.html` template:
+
+```html
+{% extends 'pages/base.html' %}
+
+{% block content %}
+<h1>About page</h1>
+
+<p>Hi, my name is {{ name }}, I'm {{ age }} years old and I'm {{ job }} trying to learn Django!</p>
+
+{% endblock content %}
+```
+
+And now we just have to build a context dictionary and pass it to `render()` method as its third argument on our `about()` view method:
+
+```python
+
+def about(request, *args, **kwargs):
+    context = {
+        "name": "Rodrigo",
+        "age" : 34,
+        "job" : "a Linux SysAdmin"
+    }
+    return render(request, 'pages/about.html', context)
+
+```
+
+That was easy!
+
+
+> **Tip**: There is a lot more about template lenguage. Make sure to have a look at the [The Template Layer](https://docs.djangoproject.com/en/2.1/#the-template-layer) documentation.
