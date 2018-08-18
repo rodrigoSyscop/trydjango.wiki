@@ -518,11 +518,20 @@ from django import forms
 
 class RawProductForm(forms.Form):
     name        = forms.CharField()
-    description = forms.CharField()
+    description = forms.CharField(
+        widget=forms.Textarea(
+            attrs = {
+                "class": "some-css-class",
+                "rows": "5",
+                "cols": "50"
+            }
+        )
+    )
     price       = forms.DecimalField()
+
 ```
 
-> **Tip**: read the [Django Form Fields](https://docs.djangoproject.com/en/2.1/ref/forms/fields/) documentation to get more about it.
+> **Tip**: read the [Django Form Fields](https://docs.djangoproject.com/en/2.1/ref/forms/fields/) documentation to get more about it and [Form Widgets](https://docs.djangoproject.com/en/2.1/ref/forms/widgets/) as well.
 
 And our `product_create_view()` method at `products/views.py`:
 
