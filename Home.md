@@ -502,3 +502,42 @@ urlpatterns = [
 ```
 
 That's it. You should be able do register a new product filling the form fields at http://127.0.0.1/products/create.
+
+
+## Raw forms
+
+What if you need more control about form fields, validation and other form characteristics?
+You can use [Django Raw Forms](https://docs.djangoproject.com/en/2.1/topics/forms/#building-a-form-in-django).
+
+Lets take a look how to convert our Form Data to a Raw Form.
+
+Update your `products/forms/product.py`:
+
+```python
+from django import forms
+
+class RawProductForm(forms.Form):
+    name        = forms.CharField()
+    description = forms.CharField()
+    price       = forms.DecimalField()
+```
+
+And our `product_create_view()` method at `products/views.py`:
+
+```python
+def product_create_view(request):
+    if request.method == "POST":
+        form = RawProductForm(request.POST)
+        if form.is_valid():
+            Product.objects.create(**form.cleaned_data)
+    else:
+        form = RawProductForm()
+
+    context = {
+        "form": form
+    }
+
+    return render(request, "products/product_create.html", context)
+```
+
+That's it. You can control your form flow at the view and if you want to, you are able to replace `{{ form.as_p }}` at `product_create.html` template for all necessary html fields you need to fine control.
