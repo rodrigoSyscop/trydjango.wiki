@@ -14,6 +14,7 @@
 12. [Using templates](#using-templates)
 13. [Template inheritance](#template-inheritance)
 14. [Inject data into templates](#inject-data-into-templates)
+15. [Render data from the database](#render-data-from-the-database)
 
 
 ## Preparation
@@ -380,3 +381,76 @@ That was easy!
 
 
 > **Tip**: There is a lot more about template lenguage. Make sure to have a look at the [The Template Layer](https://docs.djangoproject.com/en/2.1/#the-template-layer) documentation.
+
+
+## Render data from the database
+
+First, we have to update our `products/views.py` to get a product from the database and then pass it to a template inside a context:
+
+```python
+from django.shortcuts import render
+
+from .models import Product
+
+def product_detail_view(request, product_id):
+    product = Product.objects.get(id=product_id)
+    context = {
+        "product": product
+    }
+    return render(request, 'products/detail.html', context)
+```
+
+Have you noticed that we are receiving a new argument to the `product_detail_view` method?
+The `product_id` will be informed at the `products/urls.py`:
+
+```python
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    # ex: /products/5/
+    path('<int:product_id>/', views.product_detail_view, name='products_detail')
+]
+```
+
+With that we have linked our `product_detail_view()` method to our `products_detail` url.
+We still need to include this urls module into our main `trydjango/urls.py` which is the only one referenced by `settings.py`:
+
+```python
+from django.contrib import admin
+from django.urls import include, path
+
+
+urlpatterns = [
+    path('', include('pages.urls')),
+    path('products/', include('products.urls')),
+    path('admin/', admin.site.urls),
+]
+```
+
+With that, any request to a URL starting with `/products/` will be delegated to our `products/urls.py`.
+
+Finally, we still have to define our template. Create the `products/templages/products/detail.html` file:
+
+```html
+{% extends 'pages/base.html' %}
+
+{% block content %}
+    <h2>{{ product.name }}</h2>
+    $ {{ product.price }}
+    <p>{{ product.description }}</p>
+{% endblock content %}
+```
+
+As we passed `product` within our template context in `products/views.py`, we just have to render it.
+
+Summing up:
+
+- we have defined a new url map (or url path),
+- we have linked this url to our product detail's view.
+- from this view we asked for a product object from our Product model using the `product_id` argument.
+- finally we have rendered the product object in our new detail template file for our products app.
+
+Give it a try! Have you accessed the http://127.0.0.1:8000/products/2 URL already?
+Notice that you must have a product with id 2 within your database.
