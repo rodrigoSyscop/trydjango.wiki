@@ -573,3 +573,70 @@ We can easily validate our form fields adding `clean_fieldname()` methods on our
 ```
 
 > **ref.:** see the full source code of our product model form: [cda2b84](https://github.com/rodrigoSyscop/trydjango/blob/cda2b843268a3d224f58b2644352aeda95212da3/products/forms/product.py).
+
+## Handle inexistent objects
+
+```python
+from django.shortcuts import render, get_object_or_404
+# ...
+def product_detail_view(request, product_id):
+    product = get_object_or_404(Product, id=product_id)
+    context = {
+        "product": product
+    }
+    return render(request, 'products/detail.html', context)
+
+```
+
+## Deleting products
+
+We can make a template to confirm that the user really wants to delete a product before actually doing it:
+
+`products/templates/products/product_delete.html`:
+
+```html
+{% extends "pages/base.html" %}
+
+{% block content %}
+<form method="POST">
+    {% csrf_token %}
+    <h2>Do you really want do delete the product "{{ product.name }}"?</h2>
+    <p>
+        <input type="submit" value="Yes" />
+        <a href="../">Cancel</a>
+    </p>
+</form>
+{% endblock content %}
+```
+
+Then add the `product_delete_view()` method at `products/views.py`:
+
+```python
+from django.shortcuts import render, get_object_or_404, redirect
+#...
+def product_delete_view(request, id):
+    product = get_object_or_404(Product, id=id)
+    if request.method == "POST":
+        product.delete()
+        return redirect("../../")
+
+    context = {"product": product}
+    return render(request, "products/product_delete.html", context)
+```
+
+And finally linking the `products/urls.py` to that new view method:
+
+```python
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    # ex: /products/5/
+    path('<int:id>/', views.product_detail_view, name="product_detail"),
+    path('<int:id>/delete', views.product_delete_view, name="product_delete"),
+    path('create/', views.product_create_view, name="product_create")
+]
+```
+
+Django is so simple and logical, once you understand how the pieces work together, you can do everythin you want!

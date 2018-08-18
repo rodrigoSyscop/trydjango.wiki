@@ -16,3 +16,5 @@
 16. [Model forms](#model-forms)
 17. [Raw forms](#raw-forms)
 18. [Form field validation](#form-field-validation)
+19. [Handle inexistent objects](#handle-inexistent-objects)
+20. [Deleting products](#deleting-products)
