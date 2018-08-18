@@ -556,3 +556,20 @@ def product_create_view(request):
 ```
 
 That's it. You can control your form flow at the view and if you want to, you are able to replace `{{ form.as_p }}` at `product_create.html` template for all necessary html fields you need to fine control.
+
+
+## Form field validation
+
+We can easily validate our form fields adding `clean_fieldname()` methods on our Forms. Take a look how to ensure that our `name` form field has _at least 10 characters_:
+
+`products/forms/products.py`:
+
+```python
+    def clean_name(self, *args, **kwargs):
+            name = self.cleaned_data.get("name")
+            if len(name) < 10:
+                raise forms.ValidationError("Name must be at least 10 characters")
+            return name
+```
+
+> **ref.:** see the full source code of our product model form: [cda2b84](https://github.com/rodrigoSyscop/trydjango/blob/cda2b843268a3d224f58b2644352aeda95212da3/products/forms/product.py).
