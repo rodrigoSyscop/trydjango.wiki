@@ -522,6 +522,8 @@ class RawProductForm(forms.Form):
     price       = forms.DecimalField()
 ```
 
+> **Tip**: read the [Django Form Fields](https://docs.djangoproject.com/en/2.1/ref/forms/fields/) documentation to get more about it.
+
 And our `product_create_view()` method at `products/views.py`:
 
 ```python
