@@ -1,4 +1,22 @@
-# Preparation
+# TryDjango
+
+1. [Preparation](preparation)
+2. [Creating a new project](creating-a-new-project)
+3. [Initializing git](initializing-git)
+4. [Creating admin user](creating-admin-user)
+5. [Creating your first app](creating-your-first-app)
+6. [Migrations](migrations)
+7. [Testing on browser](testing-on-browser)
+8. [Get your products at the admin panel](get-your-products-at-the-admin-panel)
+9. [Adding new Products using shell](adding-new-products-using-shell)
+10. [Adding a new landing page](adding-a-new-landing-page)
+11. [Organizing pages](organizing-pages)
+12. [Using templates](using-templates)
+13. [Template inheritance](template-inheritance)
+14. [Inject data into templates](inject-data-into-templates)
+
+
+## Preparation
 
 ```bash
 python3 -m venv --prompt trydjango .venv
@@ -9,13 +27,15 @@ pip install pylint
 ```
 
 
-# Create the project
+## Creating a new project
 
 ```bash
 django-admin startproject trydjango .
 ```
 
-# Initialize git
+
+## Initializing git
+
 ```bash
 touch .gitignore
 echo '.venv/' > .gitignore
@@ -23,11 +43,14 @@ git init
 git commit -am "First commit"
 ```
 
-## Put it to run
+
+## Testing on browser
 
 ```bash
 python manage.py runserver
 ```
+
+## Migrations
 
 Get rid of `unapplied migration(s)` warnings:
 
@@ -46,7 +69,7 @@ git commit -am "Don't track db file"
 ```
 
 
-## Create admin user
+## Creating admin user
 
 ```bash
 python manage.py createsuperuser
@@ -56,7 +79,7 @@ You can fill only username and password (at leat 8 characters).
 Then runserver `python manage.py runserver` and go to http://127.0.0.1:8000/admin and log into admin area. You can then edit your admin user filling First Name, Last Name, and e-mail. Save it and explore the admin area. That's it, nice and easily. Super friendly!
 
 
-## Create your first app
+## Creating your first app
 
 ```bash
 ./manage.py startapp products
@@ -100,7 +123,7 @@ Put your new model into database:
 ```
 
 
-## Register Product into admin
+## Get your products at the admin panel
 
 Register your new `Product` model at `products/admin.py`:
 
@@ -118,7 +141,7 @@ Easy and peasy!
 
 > **Note** if you did something wrong at your model and already migrate it, how to refresh db rerunning all your migrations??? delete migratins/* __pycache__/* and the database??? and makemigratins migrate and createsuperuser all again?????? really?????
 
-### Adding new Products by shell
+## Adding new Products using shell
 
 ```bash
 ./manage.py shell
