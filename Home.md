@@ -438,3 +438,67 @@ Summing up:
 
 Give it a try! Have you accessed the http://127.0.0.1:8000/products/2 URL already?
 Notice that you must have a product with id 2 within your database.
+
+
+## Model forms
+
+It's the fastest and the easiest way to make html forms for your models. Lets make a form for our `Product` model. Create the `products/forms/product.py` file:
+
+```python
+from django import forms
+
+from products.models import Product
+
+class ProductForm(forms.ModelForm):
+    class Meta:
+        model = Product
+        fields = ['name', 'description', 'price']
+```
+
+Bind this form to a new view and create its template file:
+
+`products/views.py`:
+
+```python
+def product_create_view(request):
+    form = ProductForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+
+    context = {
+        "form": form
+    }
+
+    return render(request, "products/product_create.html", context)
+```
+
+`products/templates/products/product_create.html`:
+
+```html
+{% extends "pages/base.html" %}
+
+{% block content %}
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="submit" name="Save" />
+</form>
+{% endblock content %}
+```
+
+
+Finally make a entrypoint on `products/urls.py`:
+
+```python
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    # ex: /products/5/
+    path('<int:product_id>/', views.product_detail_view, name="product_detail"),
+    path('create/', views.product_create_view, name="product_create")
+]
+```
+
+That's it. You should be able do register a new product filling the form fields at http://127.0.0.1/products/create.
