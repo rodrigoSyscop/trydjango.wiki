@@ -1,21 +1,5 @@
 # TryDjango
 
-1. [Preparation](#preparation)
-2. [Creating a new project](#creating-a-new-project)
-3. [Initializing git](#initializing-git)
-4. [Creating admin user](#creating-admin-user)
-5. [Creating your first app](#creating-your-first-app)
-6. [Migrations](#migrations)
-7. [Testing on browser](#testing-on-browser)
-8. [Get your products at the admin panel](#get-your-products-at-the-admin-panel)
-9. [Adding new Products using shell](#adding-new-products-using-shell)
-10. [Adding a new landing page](#adding-a-new-landing-page)
-11. [Organizing pages](#organizing-pages)
-12. [Using templates](#using-templates)
-13. [Template inheritance](#template-inheritance)
-14. [Inject data into templates](#inject-data-into-templates)
-15. [Render data from the database](#render-data-from-the-database)
-
 
 ## Preparation
 
