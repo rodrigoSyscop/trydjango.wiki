@@ -18,3 +18,4 @@
 18. [Form field validation](#form-field-validation)
 19. [Handle inexistent objects](#handle-inexistent-objects)
 20. [Deleting products](#deleting-products)
+21. [Listing products](#listing-products)

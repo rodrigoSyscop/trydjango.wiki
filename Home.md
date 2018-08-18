@@ -640,3 +640,50 @@ urlpatterns = [
 ```
 
 Django is so simple and logical, once you understand how the pieces work together, you can do everythin you want!
+
+## Listing products
+
+Here we go again, lets make a template, a view and a url path for listing products.
+
+`products/templates/product_index.html`:
+
+```html
+{% extends "pages/base.html" %}
+
+{% block content %}
+<h1>Product List</h1>
+<ul>
+{% for product in products %}
+    <li>{{ product.name }}</li>
+{% empty %}
+    <li>There is no products to list.</li>
+{% endfor %}
+</ul>
+{% endblock content %}
+```
+
+`products/views.py`:
+
+```python
+def product_index_view(request):
+    products = Product.objects.all()
+    return render(request, "products/product_index.html", {"products": products})
+```
+
+`products/urls.py`:
+
+```python
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path('', views.product_index_view, name="product_index"),
+    # ex: /products/5/
+    path('<int:id>/', views.product_detail_view, name="product_detail"),
+    path('<int:id>/delete', views.product_delete_view, name="product_delete"),
+    path('create/', views.product_create_view, name="product_create")
+]
+```
+
+Just like that!
