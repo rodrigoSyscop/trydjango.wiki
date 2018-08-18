@@ -381,7 +381,7 @@ def product_detail_view(request, product_id):
     context = {
         "product": product
     }
-    return render(request, 'products/detail.html', context)
+    return render(request, 'products/product_detail.html', context)
 ```
 
 Have you noticed that we are receiving a new argument to the `product_detail_view` method?
@@ -415,7 +415,7 @@ urlpatterns = [
 
 With that, any request to a URL starting with `/products/` will be delegated to our `products/urls.py`.
 
-Finally, we still have to define our template. Create the `products/templages/products/detail.html` file:
+Finally, we still have to define our template. Create the `products/templages/products/product_detail.html` file:
 
 ```html
 {% extends 'pages/base.html' %}
@@ -584,7 +584,7 @@ def product_detail_view(request, product_id):
     context = {
         "product": product
     }
-    return render(request, 'products/detail.html', context)
+    return render(request, 'products/product_detail.html', context)
 
 ```
 
@@ -687,3 +687,58 @@ urlpatterns = [
 ```
 
 Just like that!
+
+
+## Dynamic link to product details
+
+Let's make a link to each product detail page on our product list page.
+
+`products/templates/product_index.html`:
+
+```python
+{% extends "pages/base.html" %}
+
+{% block content %}
+<h1>Product List</h1>
+<ul>
+{% for product in products %}
+    <li>{{ product.name }} - <a href="{{ product.get_absolute_url }}">Detail</a></li>
+{% empty %}
+    <li>There is no products to list.</li>
+{% endfor %}
+</ul>
+{% endblock content %}
+```
+
+We now have to implement this `get_absolute_url()` method on `Product` model:
+
+`products/models.py`:
+
+```python
+from django.db import models
+
+class Product(models.Model):
+    name        = models.CharField(max_length=64)
+    description = models.TextField(blank=True, null=True)
+    price       = models.DecimalField(max_digits=10, decimal_places=2)
+
+    def get_absolute_url(self):
+        return f"/products/{self.id}/"
+```
+
+I have also added a link to get back to products index page on the product's detail page:
+
+`products/templates/product_detail.html`:
+
+```html
+{% extends 'pages/base.html' %}
+
+{% block content %}
+    <h2>{{ product.name }}</h2>
+    $ {{ product.price }}
+    <p>{{ product.description }}</p>
+    <a href="/products/">Back</a>
+{% endblock content %}
+```
+
+
