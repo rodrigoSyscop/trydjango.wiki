@@ -124,7 +124,7 @@ admin.site.register(Product)
 Run server again, got to your admin page and try to register a new Product.
 Easy and peasy!
 
-> **Note** if you did something wrong at your model and already migrate it, how to refresh db rerunning all your migrations??? delete migratins/* __pycache__/* and the database??? and makemigratins migrate and createsuperuser all again?????? really?????
+> **Note** During development you might want to "rebuild all your migrations" applying them from a clean database state. In that case delete all these files: `*/migrations/*`, `*/migrations/*`, and the `db.sqlite3`. You will have to recreate your superuser by running `./manage.py createsuperuser`.
 
 ## Adding new Products using shell
 
