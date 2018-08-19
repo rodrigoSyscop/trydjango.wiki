@@ -742,3 +742,13 @@ I have also added a link to get back to products index page on the product's det
 ```
 
 
+## Reverse urls
+
+Hardcoding URLs is a bad practice. Lets fix that. Change the `get_absolute_url()` method at our `Product` model like that:
+
+```python
+def get_absolute_url(self):
+        return reverse("product_detail", kwargs={"id": self.id})
+```
+
+With that we can change the `product_detail` url at `products/urls.py` and as long as the number of arguments and their names are keeped any link made by `reverse()` method will continue to work.
