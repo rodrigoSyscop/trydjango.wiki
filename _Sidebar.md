@@ -21,3 +21,4 @@
 21. [Listing products](#listing-products)
 22. [Dynamic link to product details](#dynamic-link-to-product-details)
 23. [Reverse urls](#reverse-urls)
+24. [Updating products](#updating-products)

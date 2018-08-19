@@ -752,3 +752,24 @@ def get_absolute_url(self):
 ```
 
 With that we can change the `product_detail` url at `products/urls.py` and as long as the number of arguments and their names are keeped any link made by `reverse()` method will continue to work.
+
+
+## Updating products
+
+Add this line to your `urlpatterns` at `products/urls.py`:
+```python
+path('<int:id>/update/', views.product_update_view, name="product_update"),
+```
+
+And create a new view method at `products/views.py`:
+
+```python
+def product_update_view(request, id):
+    product = get_object_or_404(Product, id=id)
+    form = ProductForm(request.POST or None, instance=product)
+    if form.is_valid():
+        form.save()
+    print(form.errors)
+    context = {"form": form}
+    return render(request, "products/product_create.html", context)
+```
