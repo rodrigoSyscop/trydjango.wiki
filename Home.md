@@ -773,3 +773,35 @@ def product_update_view(request, id):
     context = {"form": form}
     return render(request, "products/product_create.html", context)
 ```
+
+
+## Improving admin
+
+Let's improve our admin products listing by showing up the name of the products and their prices.
+
+Add the following method to your `Product` model class at `products/models.py`:
+
+```python
+    def __str__(self):
+            return self.name
+```
+
+Then tell django how to list products at the admin page:
+
+`products/admin.py`:
+```python
+from django.contrib import admin
+
+from .models import Product
+
+class ProductAdmin(admin.ModelAdmin):
+    list_display  = ("name", "price")
+    search_fields = ["name", "description"]
+    ordering      = ["name"]
+
+
+admin.site.register(Product, ProductAdmin)
+```
+
+> **Tip**: read the [Django admin site](https://docs.djangoproject.com/en/2.1/ref/contrib/admin/) documentation.
+

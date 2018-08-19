@@ -22,3 +22,4 @@
 22. [Dynamic link to product details](#dynamic-link-to-product-details)
 23. [Reverse urls](#reverse-urls)
 24. [Updating products](#updating-products)
+25. [Improving admin](#improving-admin)
